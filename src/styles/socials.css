@@ -1,0 +1,16 @@
+/* Hand-drawn social logos on the Contact page.
+   Each logo is an SVG used as a mask, so it takes the text colour (works in light and dark mode). */
+.socials { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; justify-content: center; }
+.social { display: flex; flex-direction: column; align-items: center; gap: .5rem; min-width: 4.5rem; text-decoration: none; transition: color .2s; }
+.social-icon { display: block; width: 3.2rem; height: 3.2rem; background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+.social-name { font: 400 1.25rem/1 var(--hand); }
+.social:hover, .social:focus-visible { color: var(--frame); }
+.social:hover .social-icon, .social:focus-visible .social-icon { animation: wiggle .5s ease-in-out; }
+@keyframes wiggle { 0%, 100% { rotate: 0deg; } 25% { rotate: -7deg; } 75% { rotate: 7deg; } }
+@media (prefers-reduced-motion: reduce) { .social:hover .social-icon, .social:focus-visible .social-icon { animation: none; } }
+
+/* the 'Find me online' block sits in the middle of the page */
+.find { text-align: center; margin-top: 3.5rem; }
+.find h2 { margin-top: 0; }
+.find-warn { margin-top: 3rem; }

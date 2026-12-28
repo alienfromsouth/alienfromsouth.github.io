@@ -1,0 +1,12 @@
+/* Footer ticker: matte black + grey, endless right-to-left flow */
+.ticker { --t-bg: #161616; --t-ink: #a9a9a9; --t-logo: #d2d2d2; position: absolute; left: 0; right: 0; bottom: 0; height: 3rem; background: var(--t-bg); color: var(--t-ink);
+  border-top: 1px solid #2b2b2b; overflow: hidden; display: flex; align-items: center; z-index: 2; }
+.track { display: flex; width: max-content; animation: ticker 40s linear infinite; will-change: transform; }
+.group { display: flex; flex: none; }
+.item { display: inline-flex; align-items: center; gap: .7rem; padding-right: 1.2rem; white-space: nowrap; }
+.item b { font-weight: 800; font-size: .95rem; letter-spacing: .14em; color: var(--t-logo); }
+.ico { flex: none; }
+.ico.logo { width: 2.4rem; height: 1.65rem; color: var(--t-logo); }
+.ico.compass { width: 1.15rem; height: 1.15rem; color: #7d7d7d; margin-right: .5rem; }
+@keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .track { animation-duration: 120s; } }

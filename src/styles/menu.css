@@ -1,0 +1,51 @@
+/* Menu button + white sidebar: photo backdrop, small text, glitchy strips */
+:root { --menu-img: url('/photo.webp'); }
+.menu-btn { position: fixed; top: calc(.75rem + env(safe-area-inset-top, 0px)); right: 1.4rem; z-index: 60; width: 3.5rem; height: 3.5rem; border-radius: 50%;
+  border: 1.5px solid var(--frame); background: #fff; color: #161616; display: grid; place-items: center; padding: 0; cursor: pointer;
+  transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), background-color .2s; }
+.mlogo { width: 2rem; height: 1.4rem; transition: transform .4s cubic-bezier(.34, 1.56, .64, 1); }
+.menu-btn:hover { background: var(--frame); transform: scale(1.08); }
+.menu-btn:hover .mlogo { transform: rotate(-8deg); }
+.menu-btn.open .mlogo { transform: rotate(180deg); }
+.scrim { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .25); opacity: 0; pointer-events: none; transition: opacity .5s ease; }
+.scrim.open { opacity: 1; pointer-events: auto; }
+.menu { position: fixed; top: 0; right: 0; z-index: 50; width: clamp(15rem, 28vw, 22rem); height: 100svh; padding-top: 5.4rem; display: flex; flex-direction: column; gap: 0;
+  pointer-events: none; visibility: hidden; transition: visibility 0s linear .8s; }
+.menu.open { visibility: visible; transition: visibility 0s; }
+.menu::before, .menu::after { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .7s ease; }
+.menu::before { background: #111; }
+.menu::after { display: none; }
+.menu-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; opacity: 0; transition: opacity .7s ease; pointer-events: none; }
+.menu.open::before { opacity: 1; }
+.menu.open .menu-video { opacity: .3; }          /* 30% opacity */
+.strip { --o: 0%; --h: 2rem; position: relative; height: var(--h); width: calc(100% - var(--o)); margin-left: auto; flex: none; background: #fff; box-shadow: 0 1px 0 #fff; color: #161616; display: flex; align-items: center;
+  padding: 0 .8rem; font-size: .72rem; font-weight: 700; text-decoration: none; transform: translateX(105%); transition: transform .45s cubic-bezier(.77, 0, .18, 1), background-color .2s; }
+.menu.open .strip { transform: none; pointer-events: auto; transition: transform .55s cubic-bezier(.22, 1, .36, 1) calc(var(--i) * 45ms), height .45s cubic-bezier(.22, 1, .36, 1), width .45s cubic-bezier(.22, 1, .36, 1); }
+.brand { --h: 1.6rem; font-size: .6rem; letter-spacing: .14em; }
+/* the strip you point at opens into a box: pink fills it block by block, target brackets close in, the UFO parks on its corner */
+.link { z-index: 1; }
+.link span, .link small { position: relative; transition: transform .45s cubic-bezier(.22, 1, .36, 1), color .2s; } .link span { transform-origin: 0 50%; }
+.link small { margin-left: auto; font-size: .6rem; font-weight: 500; color: #6a6a6a; }
+.box { position: absolute; inset: 0; opacity: 0; transition: opacity .25s; --c: linear-gradient(var(--frame), var(--frame));
+  background: var(--c) 100% 0 / 100% 29%, var(--c) 100% 33.3% / 100% 29%, var(--c) 100% 66.6% / 100% 29%, var(--c) 100% 100% / 100% 29%; background-repeat: no-repeat; }
+.lock-on { --l: linear-gradient(#161616, #161616); position: absolute; inset: 6px; opacity: 0; transform: scale(1.12, 1.5); transition: transform .4s cubic-bezier(.22, 1, .36, 1), opacity .2s;
+  background: var(--l) 0 0 / 11px 2px, var(--l) 0 0 / 2px 11px, var(--l) 100% 0 / 11px 2px, var(--l) 100% 0 / 2px 11px, var(--l) 0 100% / 11px 2px, var(--l) 0 100% / 2px 11px, var(--l) 100% 100% / 11px 2px, var(--l) 100% 100% / 2px 11px; background-repeat: no-repeat; }
+.box-ufo { position: absolute; left: -1.5rem; top: -.75rem; width: 4.2rem; opacity: 0; transform: translate(-2.5rem, -1.5rem) rotate(-24deg); transition: transform .6s cubic-bezier(.22, 1, .36, 1), opacity .25s; pointer-events: none; }
+.menu.open .link:hover, .menu.open .link:focus-visible { z-index: 2; height: 3.9rem; width: 97%; animation: none; outline: none; }
+.link:hover .box, .link:focus-visible .box { opacity: 1; animation: box-fill .5s steps(3, end) backwards; }
+.link:hover .lock-on, .link:focus-visible .lock-on { opacity: 1; transform: none; }
+.link:hover .box-ufo, .link:focus-visible .box-ufo { opacity: 1; transform: rotate(-9deg); }
+.link:hover span, .link:focus-visible span { transform: translateX(2.6rem) scale(1.55); }
+.link:hover small, .link:focus-visible small { color: #161616; transform: translateX(-.5rem); }
+@keyframes box-fill { 0% { background-size: 0 29%, 8% 29%, 0 29%, 4% 29%; } 35% { background-size: 22% 29%, 48% 29%, 12% 29%, 36% 29%; } 70% { background-size: 74% 29%, 62% 29%, 90% 29%, 55% 29%; } 100% { background-size: 100% 29%, 100% 29%, 100% 29%, 100% 29%; } }
+.credit { position: absolute; right: 0; bottom: 1.25rem; width: 60%; --h: 1.6rem; margin: 0; justify-content: flex-end; font-size: .68rem; font-weight: 500; color: #444; }
+/* glitch: strips jitter sideways, cyan/pink slivers flash on the left edge (small, 20% opacity) */
+.strip::before, .strip::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 3px; opacity: 0; pointer-events: none; }
+.strip::before { background: #00e5ff; } .strip::after { background: #ff2bd6; }
+@keyframes gl-shift { 0%, 85%, 100% { translate: 0 0; } 87% { translate: -2px 0; } 90% { translate: 2px 0; } 93% { translate: -1px 0; } 96% { translate: 1px 0; } }
+@keyframes gl-edge { 0%, 85%, 100% { opacity: 0; transform: translateX(-3px); } 87% { opacity: .2; transform: translateX(-5px); } 90% { opacity: .2; transform: translateX(-2px) scaleY(.5); } 93% { opacity: .2; transform: translateX(-6px); } 96% { opacity: 0; } }
+.menu.open .strip { animation: gl-shift calc(2.6s + var(--i) * .31s) steps(1, end) calc(1s + var(--i) * .2s) infinite; }
+.menu.open .strip::before { animation: gl-edge calc(2.6s + var(--i) * .31s) steps(1, end) calc(1s + var(--i) * .2s) infinite; }
+.menu.open .strip::after { animation: gl-edge calc(2.6s + var(--i) * .31s) steps(1, end) calc(1.06s + var(--i) * .2s) infinite; }
+@media (max-width: 640px) { .menu { width: min(78vw, 17rem); } .menu-btn { right: 1rem; width: 3.1rem; height: 3.1rem; } }
+@media (prefers-reduced-motion: reduce) { .strip, .strip::before, .strip::after, .box { animation: none !important; } .link *, .menu.open .strip { transition-duration: .01s !important; } .strip, .menu.open .strip, .scrim { transition-duration: .01s; transition-delay: 0s; } }

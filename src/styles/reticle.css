@@ -1,0 +1,27 @@
+/* Targeting HUD on the Work page */
+html.reticle-on, html.reticle-on * { cursor: none !important; }
+.reticle { --x: 50vw; --y: 50vh; position: fixed; inset: 0; z-index: 80; pointer-events: none; color: var(--ink); opacity: 0; transition: opacity .3s, color .2s; }
+.reticle.on { opacity: 1; }
+.reticle.locked { color: var(--frame); }
+/* crosshair lines through the pointer, with a gap around it */
+.ret-h, .ret-v { position: absolute; background: currentColor; opacity: .35; }
+.ret-h { left: 0; right: 0; top: var(--y); height: 1px;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(var(--x) - 52px), transparent calc(var(--x) - 52px), transparent calc(var(--x) + 52px), #000 calc(var(--x) + 52px));
+  mask-image: linear-gradient(to right, #000 calc(var(--x) - 52px), transparent calc(var(--x) - 52px), transparent calc(var(--x) + 52px), #000 calc(var(--x) + 52px)); }
+.ret-v { top: 0; bottom: 0; left: var(--x); width: 1px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--y) - 52px), transparent calc(var(--y) - 52px), transparent calc(var(--y) + 52px), #000 calc(var(--y) + 52px));
+  mask-image: linear-gradient(to bottom, #000 calc(var(--y) - 52px), transparent calc(var(--y) - 52px), transparent calc(var(--y) + 52px), #000 calc(var(--y) + 52px)); }
+/* the brackets (these resize to wrap whatever is locked) */
+.ret-box { position: absolute; left: 0; top: 0; width: 64px; height: 64px; will-change: transform; }
+.ret-c { position: absolute; width: 14px; height: 14px; border: 0 solid currentColor; }
+.ret-c.tl { left: 0; top: 0; border-top-width: 2px; border-left-width: 2px; }
+.ret-c.tr { right: 0; top: 0; border-top-width: 2px; border-right-width: 2px; }
+.ret-c.bl { left: 0; bottom: 0; border-bottom-width: 2px; border-left-width: 2px; }
+.ret-c.br { right: 0; bottom: 0; border-bottom-width: 2px; border-right-width: 2px; }
+.ret-ring { position: absolute; left: 50%; top: 50%; width: 96px; height: 96px; margin: -48px 0 0 -48px; animation: ret-spin 7s linear infinite; transition: opacity .2s; }
+.ret-dot { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: currentColor; transition: opacity .2s; }
+.ret-tag { position: absolute; left: 0; top: calc(100% + 8px); font: 500 10px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; white-space: nowrap; }
+.reticle.locked .ret-ring, .reticle.locked .ret-dot { opacity: 0; }
+.reticle.locked .ret-c { animation: ret-lock .3s ease-out; }
+@keyframes ret-spin { to { transform: rotate(360deg); } }
+@keyframes ret-lock { from { transform: scale(1.8); opacity: 0; } to { transform: none; opacity: 1; } }

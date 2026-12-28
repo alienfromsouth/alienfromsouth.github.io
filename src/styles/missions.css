@@ -1,0 +1,72 @@
+/* Shared effects and case studies (Work is in work.css, Services in services.css) */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fx [data-rise] { opacity: 0; transform: translateY(36px); transition: opacity .8s ease, transform .9s cubic-bezier(.22, 1, .36, 1); }
+.fx [data-rise].in { opacity: 1; transform: none; }
+
+/* letters roll up one by one */
+.roll-word { display: inline-block; white-space: nowrap; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; margin-bottom: -.08em; }
+.roll-word + .roll-word { margin-left: .26em; }
+.roll-c { position: relative; display: inline-block; transition: transform .45s cubic-bezier(.65, 0, .2, 1) calc(var(--n) * 16ms); }
+.roll-c::after { content: attr(data-c); position: absolute; left: 0; top: 110%; color: var(--roll, currentColor); }
+.roll-on:focus-visible .roll-c { transform: translateY(-110%); }
+
+/* pink pill button: a beam of light fills it from the top */
+.beam-btn { position: relative; display: inline-block; overflow: hidden; padding: .95rem 1.7rem; border: 1.5px solid var(--frame); border-radius: 999px; font-weight: 700; line-height: 1.2; text-decoration: none; isolation: isolate; transition: color .3s; }
+.beam-btn::before { content: ''; position: absolute; z-index: -1; left: -10%; right: -10%; top: 0; bottom: 0; background: var(--frame); clip-path: polygon(48% 0, 52% 0, 52% 0, 48% 0); transition: clip-path .5s cubic-bezier(.65, 0, .2, 1); }
+.beam-btn:focus-visible, .beam-btn:active { color: #161616; }
+.beam-btn:focus-visible::before, .beam-btn:active::before { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+
+/* ---- Case study ---- */
+.back { display: inline-block; margin-bottom: 1.5rem; font-size: .9rem; font-weight: 600; text-decoration: none; }
+.back span { display: inline-block; transition: transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+.page .case-title { margin: 0; font: 800 clamp(2.5rem, 9vw, 6rem)/1 var(--body); letter-spacing: -.045em; }
+.drop { display: inline-block; overflow: hidden; margin-right: .22em; padding-bottom: .14em; margin-bottom: -.14em; vertical-align: top; }
+.drop > span { display: inline-block; animation: drop-in .9s cubic-bezier(.22, 1, .36, 1) calc(.15s + var(--n) * 90ms) both; }
+@keyframes drop-in { from { transform: translateY(105%) rotate(6deg); } to { transform: none; } }
+.case-lead { margin: 1.5rem 0 0; max-width: 36rem; font-size: 1.2rem; line-height: 1.5; color: var(--muted); }
+.facts { display: flex; flex-wrap: wrap; gap: 1.2rem 3rem; margin: 2rem 0; }
+.facts dt { font-size: .85rem; color: var(--muted); } .facts dd { margin: 0; font-weight: 600; }
+.cover { margin: 2rem 0 0; overflow: hidden; border-radius: 10px; }
+.cover img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.fx .cover { transform: scale(calc(.9 + var(--p, 0) * .1)); }
+.fx .cover img { transform: scale(calc(1.14 - var(--p, 0) * .14)); }
+.chapter { display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; padding: 5rem 0 0; }
+.page .chapter h2 { margin: 0; }
+.chapter .big { margin: 0; font-size: clamp(1.2rem, 2.4vw, 1.6rem); line-height: 1.45; }
+.did { list-style: none; margin: 0; padding: 0; }
+.did li { position: relative; padding: .9rem 0; border-bottom: 1px solid var(--line); font-size: 1.1rem; transition: padding-left .4s cubic-bezier(.22, 1, .36, 1); }
+.did li::before { content: '★'; position: absolute; left: 0; color: var(--frame); opacity: 0; transform: translateX(-10px) rotate(-90deg); transition: opacity .3s, transform .4s; }
+.shots { display: grid; gap: 1.5rem; padding-top: 5rem; perspective: 1100px; }
+.shot { width: 82%; } .shot:nth-child(even) { justify-self: end; }
+.fx .shot { transform: translateY(calc((.5 - var(--p, .5)) * 5rem)); }
+.tilt { border-radius: 10px; overflow: hidden; transition: transform .35s ease-out; }
+.tilt img { display: block; width: 100%; height: auto; }
+.next { position: relative; display: grid; place-content: center; justify-items: center; gap: .6rem; min-height: 22rem; margin-top: 6rem; padding: 2rem; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; text-align: center; text-decoration: none; isolation: isolate; transition: color .3s; --mx: 50%; --my: 50%; }
+.next img { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; filter: brightness(.26); clip-path: circle(0 at var(--mx) var(--my)); transition: clip-path .7s cubic-bezier(.22, 1, .36, 1); }
+.next strong { font-size: clamp(2rem, 6vw, 4rem); line-height: 1.1; letter-spacing: -.035em; }
+.next-label { font: 400 1.8rem/1 var(--hand); }
+.next:focus-visible { color: #fff; } .next:focus-visible img { clip-path: circle(150% at var(--mx) var(--my)); }
+
+/* ---- Hover: only for a real mouse ---- */
+@media (hover: hover) and (pointer: fine) {
+  .roll-on:hover .roll-c { transform: translateY(-110%); }
+  .beam-btn:hover { color: #161616; }
+  .beam-btn:hover::before { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+  .back:hover span { transform: translateX(-6px); }
+  .did li:hover { padding-left: 1.8rem; } .did li:hover::before { opacity: 1; transform: none; }
+  .tilt:hover { transform: rotateY(calc(var(--tx, 0) * 12deg)) rotateX(calc(var(--ty, 0) * -12deg)) scale(1.02); }
+  .next:hover { color: #fff; } .next:hover img { clip-path: circle(150% at var(--mx) var(--my)); }
+}
+@media (hover: none) { .next { color: #fff; } .next img { clip-path: none; } }
+@media (max-width: 760px) {
+  .chapter { grid-template-columns: 1fr; gap: 1rem; padding-top: 3.5rem; }
+  .shot { width: 100%; } .shots { padding-top: 3.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .roll-c, .tilt, .next img, .beam-btn::before { transition: none; }
+  .drop > span { animation: none; }
+  .roll-on .roll-c, .tilt:hover { transform: none !important; }
+}
+
+/* keeps the brand readable when page content scrolls under it */
+.brand-link { margin: -.3rem -.6rem; padding: .3rem .6rem; border-radius: 999px; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(8px); }

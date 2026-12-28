@@ -1,0 +1,43 @@
+@import './home.css';
+@import './ticker.css';
+@import './menu.css';
+@import './overlay.css';
+@import './pages.css';
+@import './socials.css';
+@import './tv.css';
+@import './warning.css';
+@import './reticle.css';
+@import './missions.css';
+@import './work.css';
+@import './services.css';
+@import './game.css';
+@import './shots.css';
+@import './about.css';
+@import './contact.css';
+/* Colours, fonts and base rules. Edit the variables to re-theme the whole site. */
+:root {
+  --bg: #fbfbfa; --ink: #161616; --muted: #6a6a6a; --line: #dcdcdc; --frame: #e86bb8;
+  --skin: #cfcfcf; --dark: #3a3a3a;
+  --hand: 'Reenie Beanie', 'Bradley Hand', 'Segoe Script', cursive;
+  --body: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) { --bg: #121212; --ink: #f1f1f1; --muted: #a0a0a0; --line: #2e2e2e; --skin: #8a8a8a; --dark: #1d1d1d; }
+}
+:root[data-theme='dark'] { --bg: #121212; --ink: #f1f1f1; --muted: #a0a0a0; --line: #2e2e2e; --skin: #8a8a8a; --dark: #1d1d1d; }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+html.lock { overflow: hidden; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 1rem/1.65 var(--body); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--frame); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+
+/* smooth scrolling (Lenis) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
