@@ -27,10 +27,9 @@
 .w-card { position: absolute; left: calc(var(--w) / -2); top: calc(var(--h) / -2 - var(--r)); width: var(--w); height: var(--h); transform-origin: 50% calc(var(--h) / 2 + var(--r)); transform: rotate(var(--a)); text-decoration: none; color: var(--card-ink, #161616); }
 .w-card:focus-visible { z-index: 5 !important; border-radius: 16px; }
 .w-face { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; border-radius: 16px; background: var(--card, var(--frame)); box-shadow: 0 10px 30px rgba(0, 0, 0, .38); transition: transform .4s cubic-bezier(.22, 1, .36, 1); }
-/* --z: 0 -> 1 as a card becomes the one in focus, --dim: 0 -> 1 for the others (both set in ProjectWheel.jsx) */
-.w-face { scale: calc(1 + var(--z, 0) * .15); transform-origin: 50% 62%; }
-.w-face::after { content: ''; position: absolute; inset: 0; background: #000; opacity: calc(var(--dim, 0) * .38); pointer-events: none; }
-.w-card:hover .w-face::after { opacity: 0; }
+/* the zoom of the card in focus (scale) and the shade on the others (opacity of .w-dim) are set in ProjectWheel.jsx */
+.w-face { transform-origin: 50% 62%; }
+.w-dim { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
 .w-title { padding: 1rem 1rem .6rem; font: 800 calc(var(--w) * .125)/1.05 var(--body); letter-spacing: -.03em; }
 .w-face img { display: block; width: 100%; height: 68%; object-fit: cover; object-position: 0 0; }
 .w-card.me .w-title { position: absolute; right: 0; top: 0; }
@@ -46,7 +45,10 @@
 @media (hover: hover) and (pointer: fine) {
   .w-card:hover { z-index: 5 !important; }
   .w-card:hover .w-face { transform: scale(1.05); }
+  .w-card:hover .w-dim { opacity: 0 !important; }
 }
+/* phones: every card is its own ready-made picture, so turning and zooming never redraws it */
+@media (pointer: coarse) { .w-face { will-change: scale; } .w-dim { will-change: opacity; } }
 @media (max-width: 820px) { .poster { top: 7.6rem; } }
 @media (max-width: 640px) {
   .poster { width: calc(100% - 3rem); }

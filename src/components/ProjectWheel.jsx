@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { projects } from '../data/projects.js'
 import { profile } from '../data/profile.js'
 
 const CARDS = [
-  ...projects.map(p => ({ key: p.slug, to: `/work/${p.slug}`, title: p.title, kind: p.kind, img: p.shots[0], color: p.color, ink: p.ink })),
+  ...projects.map(p => ({ key: p.slug, to: `/work/${p.slug}`, title: p.title, kind: p.kind, img: p.shots[0].replace('/work/', '/work/card/'), color: p.color, ink: p.ink })),
   { key: 'me', to: '/about', title: 'Me', kind: 'About', img: profile.portrait, me: true },
 ]
 const N = CARDS.length
@@ -29,7 +29,20 @@ export default function ProjectWheel({ track }) {
 
   useEffect(() => {
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const cards = [...wheel.current.querySelectorAll('.w-card')]
+    const touch = window.matchMedia('(pointer: coarse)').matches
+    const cards = [...wheel.current.querySelectorAll('.w-card')].map(el => ({ el, face: el.querySelector('.w-face'), dim: el.querySelector('.w-dim') }))
+    // styles are only written when they really change: this keeps the wheel light on phones
+    const put = (c, key, v, write) => { if (c[key] !== v) { c[key] = v; write(v) } }
+    const turn = {}
+    let top = 0, room = 1, reach = 180                                     // reach: cards further round than this are off the screen
+    const measure = () => {
+      const el = track.current
+      if (!el) return
+      top = el.getBoundingClientRect().top + window.scrollY; room = Math.max(1, el.offsetHeight - window.innerHeight)
+      const h = cards[0].el.offsetHeight, r = -cards[0].el.offsetTop - h / 2, out = (window.innerWidth / 2 + h * 0.75) / r
+      reach = touch && out < 1 ? Math.asin(out) * 180 / Math.PI : touch ? 100 : 180   // with a mouse or keyboard every card stays reachable
+    }
+    measure()
     let raf = 0, prev = performance.now()
     const loop = now => {
       if (!wheel.current) return                                           // page is closing
@@ -42,24 +55,24 @@ export default function ProjectWheel({ track }) {
       const target = -(s.scroll + s.extra) * STEP + s.drag
       const speed = s.down ? 24 : scrolling ? 14 : 4.5                     // higher = follows more tightly
       s.angle += (target - s.angle) * (still ? 1 : 1 - Math.exp(-speed * dt))
-      wheel.current.style.transform = `rotate(${s.angle}deg)`
+      put(turn, 'at', s.angle.toFixed(3), v => { wheel.current.style.transform = `rotate(${v}deg)` })
       const settled = !scrolling && !s.down && Math.abs(target - s.angle) < STEP * 0.4
       s.zoom += ((settled ? 1 : NEAR) - s.zoom) * (still ? 1 : 1 - Math.exp(-(settled ? 4.2 : 7) * dt))   // grows gently once a card is picked, eases back when you move on
       cards.forEach((c, i) => {
         const a = mod(i * STEP + s.angle + 180, 360) - 180
-        c.dataset.angle = a.toFixed(2)                                     // read by the target lock
+        const seen = Math.abs(a) <= reach
+        put(c, 'seen', seen, v => { c.el.style.visibility = v ? '' : 'hidden' })
+        if (!seen) return
+        if (!touch) put(c, 'angle', a.toFixed(2), v => { c.el.dataset.angle = v })   // read by the target lock
         const t = Math.max(0, 1 - Math.abs(a) / STEP)
-        c.style.setProperty('--z', (t * t * (3 - 2 * t) * s.zoom).toFixed(4))
-        c.style.setProperty('--dim', ((1 - t) * Math.max(0, s.zoom - NEAR) / (1 - NEAR)).toFixed(3))
-        c.style.zIndex = Math.abs(a) < STEP / 2 ? 3 : 1                    // the top card sits in front
+        put(c, 'z', (1 + t * t * (3 - 2 * t) * s.zoom * 0.15).toFixed(4), v => { c.face.style.scale = v })
+        put(c, 'dark', ((1 - t) * Math.max(0, s.zoom - NEAR) / (1 - NEAR) * 0.38).toFixed(3), v => { c.dim.style.opacity = v })
+        put(c, 'front', Math.abs(a) < STEP / 2 ? 3 : 1, v => { c.el.style.zIndex = v })   // the top card sits in front
       })
       raf = requestAnimationFrame(loop)
     }
     const onScroll = () => {
-      const el = track.current
-      if (!el) return
-      const room = el.offsetHeight - window.innerHeight
-      const n = Math.min(1, Math.max(0, -el.getBoundingClientRect().top / room)) * (N - 1)
+      const n = Math.min(1, Math.max(0, (window.scrollY - top) / room)) * (N - 1)
       if (n !== s.scroll) {
         if (s.focus) s.extra -= n - s.scroll                               // keep the keyboard-focused card on top
         s.scroll = n; s.last = performance.now(); sync()
@@ -68,9 +81,10 @@ export default function ProjectWheel({ track }) {
     onScroll()
     s.angle = -(s.scroll + s.extra) * STEP + (still ? 0 : 70)            // spins into place when the page opens
     raf = requestAnimationFrame(loop)
-    window.addEventListener('scroll', onScroll, { passive: true })
+    const onResize = () => { measure(); onScroll() }
+    window.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('resize', onResize)
     const id = still ? 0 : setInterval(() => { if (!s.hover && !s.focus && !s.down && !document.hidden) { s.extra++; sync() } }, REST)
-    return () => { cancelAnimationFrame(raf); clearInterval(id); window.removeEventListener('scroll', onScroll) }
+    return () => { cancelAnimationFrame(raf); clearInterval(id); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // drag / swipe sideways
@@ -91,24 +105,27 @@ export default function ProjectWheel({ track }) {
   }
 
   const cur = CARDS[active]
+  // the cards never change, so a new label in the hub does not have to redo them
+  const cards = useMemo(() => Array.from({ length: N * COPIES }, (_, i) => {
+    const c = CARDS[i % N], copy = i >= N
+    return (
+      <Link className={'w-card' + (c.me ? ' me' : '')} to={c.to} key={i} data-target={c.title.toUpperCase()}
+        style={{ '--a': i * STEP + 'deg', '--card': c.color, '--card-ink': c.ink }}
+        aria-hidden={copy || undefined} tabIndex={copy ? -1 : undefined}
+        onPointerEnter={e => { if (e.pointerType === 'mouse') s.hover = true }} onPointerLeave={() => { s.hover = false }}
+        onFocus={e => focusCard(e, i)} onBlur={() => { s.focus = false }}>
+        <span className="w-face">
+          <span className="w-title">{c.title}</span>
+          <img src={c.img} alt="" draggable="false" decoding="async" />
+          <i className="w-dim" />
+        </span>
+      </Link>
+    )
+  }), []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="wheel-area" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onClickCapture={click} onDragStart={e => e.preventDefault()}>
       <div className="wheel" ref={wheel}>
-        {Array.from({ length: N * COPIES }, (_, i) => {
-          const c = CARDS[i % N], copy = i >= N
-          return (
-            <Link className={'w-card' + (c.me ? ' me' : '')} to={c.to} key={i} data-target={c.title.toUpperCase()}
-              style={{ '--a': i * STEP + 'deg', '--card': c.color, '--card-ink': c.ink }}
-              aria-hidden={copy || undefined} tabIndex={copy ? -1 : undefined}
-              onPointerEnter={e => { if (e.pointerType === 'mouse') s.hover = true }} onPointerLeave={() => { s.hover = false }}
-              onFocus={e => focusCard(e, i)} onBlur={() => { s.focus = false }}>
-              <span className="w-face">
-                <span className="w-title">{c.title}</span>
-                <img src={c.img} alt="" draggable="false" />
-              </span>
-            </Link>
-          )
-        })}
+        {cards}
       </div>
       <div className="hub" aria-hidden="true">
         <svg className="hub-ring" viewBox="0 0 200 200">

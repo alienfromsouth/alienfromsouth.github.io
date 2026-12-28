@@ -14,10 +14,11 @@ export default function WaveWord({ text }) {
     const cv = ref.current, ctx = cv.getContext('2d'), tile = document.createElement('canvas'), tx = tile.getContext('2d')
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const dark = window.matchMedia('(prefers-color-scheme: dark)')
+    const touch = window.matchMedia('(pointer: coarse)').matches
     let W = 0, H = 0, raf = 0, visible = true, dead = false
 
     const build = () => {
-      const dpr = Math.min(2, window.devicePixelRatio || 1), css = cv.clientWidth
+      const dpr = Math.min(touch ? 1.5 : 2, window.devicePixelRatio || 1), css = cv.clientWidth
       if (!css || dead) return
       W = Math.round(css * dpr)
       const font = px => `800 ${px}px "Instrument Sans", "Helvetica Neue", Arial, sans-serif`
@@ -41,13 +42,13 @@ export default function WaveWord({ text }) {
       draw(performance.now())
     }
     const draw = now => {
-      const step = 2, L = H * 2, t = still ? 0.06 : now / LOOP
+      const step = touch ? 3 : 2, L = H * 2, t = still ? 0.06 : now / LOOP
       ctx.clearRect(0, 0, W, cv.height)
       for (let x = 0; x < W; x += step) {
         const u = x / W, s = u * u * (3 - 2 * u)                // smooth S from left to right
         const y = (((t - BEND * s) % 1) + 1) % 1 * L
-        ctx.drawImage(tile, x, 0, step, L, x, y, step, L)
-        ctx.drawImage(tile, x, 0, step, L, x, y - L, step, L)
+        if (y < cv.height) ctx.drawImage(tile, x, 0, step, L, x, y, step, L)          // only the copies that can be seen
+        if (y > 0) ctx.drawImage(tile, x, 0, step, L, x, y - L, step, L)
       }
     }
     const loop = now => { raf = 0; if (H) draw(now); run() }
